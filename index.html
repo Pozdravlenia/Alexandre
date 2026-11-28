@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Мамина соцсеть</title>
+  <style>
+    :root {
+      --pink: #e75480;
+      --pink-dark: #c93b66;
+      --pink-soft: #ffe4ee;
+      --pink-bg: #fff7fa;
+      --white: #ffffff;
+      --text: #3a2630;
+      --muted: #8a6b78;
+      --shadow: 0 12px 30px rgba(231, 84, 128, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffe9f1 0, transparent 34%),
+        linear-gradient(180deg, #fff 0%, var(--pink-bg) 100%);
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid #ffd3e2;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      font-weight: 800;
+      color: var(--pink-dark);
+      letter-spacing: 0.2px;
+      font-size: 18px;
+    }
+
+    .play-all {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(135deg, var(--pink), #ff8fb3);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(231, 84, 128, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .play-all:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(231, 84, 128, 0.32);
+    }
+
+    .wrap {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 20px 14px 48px;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #fff, #fff0f6);
+      border: 1px solid #ffd3e2;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--pink), #ff9dbb);
+      box-shadow: 0 8px 18px rgba(231, 84, 128, 0.25);
+    }
+
+    .avatar.small {
+      width: 44px;
+      height: 44px;
+      flex-basis: 44px;
+      font-size: 18px;
+    }
+
+    .profile-card h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .profile-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 4px 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .feed {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid #ffd9e6;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(231, 84, 128, 0.09);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .name {
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .time {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .text {
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #4b303c;
+      white-space: pre-wrap;
+    }
+
+    audio {
+      width: 100%;
+      display: block;
+      margin: 10px 0 12px;
+      accent-color: var(--pink);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .like {
+      border: 1px solid #ffc4d8;
+      background: #fff8fb;
+      color: var(--pink-dark);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .like:hover { transform: translateY(-1px); }
+
+    .like.liked {
+      background: var(--pink-soft);
+      border-color: var(--pink);
+    }
+
+    .error {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fff0f3;
+      color: #a3264b;
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .topbar { padding: 12px; }
+      .brand { font-size: 16px; }
+      .play-all { padding: 9px 12px; font-size: 13px; }
+      .wrap { padding-top: 14px; }
+      .profile-card { border-radius: 20px; padding: 14px; }
+      .profile-card h1 { font-size: 19px; }
+      .card { border-radius: 18px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">💗 Мамина соцсеть</div>
+    <button id="playAll" class="play-all" type="button">▶ Включить все</button>
+  </header>
+
+  <main class="wrap">
+    <section class="profile-card">
+      <div class="avatar">А</div>
+      <div>
+        <h1>Александра Сергеевна</h1>
+        <p>Личная лента голосовых · только для мамы</p>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <h2>Голосовые поздравления</h2>
+      <span id="count"></span>
+    </div>
+
+    <section id="feed" class="feed" aria-live="polite"></section>
+
+    <footer>Сделано с любовью 💗 Аудио загружается прямо из GitHub.</footer>
+  </main>
+
+  <script>
+    // Если файлы лежат не в папке audio/, а рядом с index.html —
+    // замените строку ниже на: const AUDIO_DIR = '';
+    const AUDIO_DIR = 'audio';
+
+    // Имена файлов должны совпадать с теми, что лежат в репозитории.
+    const FILES = [
+      'Владимир-Путин-2026-11-28-22-40-Уважаемая-Александра-Сергеевна!-Поздравляю-вас-с.mp3',
+      'Крош-2026-11-28-22-55-Знаете,-я-тут-подумал...-Мама-—-это-как-лучший-д.mp3',
+      'Лукашенко-2026-11-28-22-49-Примите-самые-теплые-поздравления-с-Днём-матери..mp3',
+      'Филип-Киркоров-2026-11-28-22-50-Дорогая-Александра-Сергеевна!-С-Днём-матери!-Для.mp3',
+      'Шаман-2026-11-28-22-46-Я-знаю,-что-мама-всегда-рядом-—-несмотря-ни-на-ч.mp3'
+    ];
+
+    const MONTHS = [
+      'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+      'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'
+    ];
+
+    const feed = document.getElementById('feed');
+    const countEl = document.getElementById('count');
+
+    function parseFile(file) {
+      // Формат: Автор-ГГГГ-ММ-ДД-ЧЧ-ММ-Текст.mp3
+      const m = file.match(/^(.*?)-(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(.*)\.mp3$/i);
+
+      if (!m) {
+        return {
+          author: file.replace(/\.mp3$/i, ''),
+          date: null,
+          text: ''
+        };
+      }
+
+      const [, authorRaw, y, mo, d, h, mi, textRaw] = m;
+
+      return {
+        author: authorRaw.replace(/-/g, ' ').replace(/\s+/g, ' ').trim(),
+        date: new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)),
+        text: textRaw.replace(/-/g, ' ').replace(/\s+/g, ' ').trim()
+      };
+    }
+
+    function formatDate(date) {
+      if (!date || Number.isNaN(date.getTime())) return '';
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}, ${hh}:${mm}`;
+    }
+
+    function getLiked(key) {
+      try { return localStorage.getItem(key) === '1'; }
+      catch { return false; }
+    }
+
+    function setLiked(key, value) {
+      try { localStorage.setItem(key, value ? '1' : '0'); }
+      catch { /* localStorage может быть недоступен — не критично */ }
+    }
+
+    function createCard(item) {
+      const card = document.createElement('article');
+      card.className = 'card';
+
+      const head = document.createElement('div');
+      head.className = 'card-head';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar small';
+      avatar.textContent = (item.author || '?').charAt(0).toUpperCase();
+
+      const meta = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = item.author;
+
+      const time = document.createElement('div');
+      time.className = 'time';
+      time.textContent = formatDate(item.date);
+
+      meta.append(name, time);
+      head.append(avatar, meta);
+
+      const text = document.createElement('p');
+      text.className = 'text';
+      text.textContent = item.text;
+
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.playsInline = true;
+      audio.preload = 'metadata';
+      audio.src = `${AUDIO_DIR}/${encodeURIComponent(item.file)}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+
+      const likeKey = `mom-voice-like:${item.file}`;
+      let liked = getLiked(likeKey);
+
+      const likeBtn = document.createElement('button');
+      likeBtn.type = 'button';
+      likeBtn.className = 'like';
+
+      function renderLike() {
+        likeBtn.classList.toggle('liked', liked);
+        likeBtn.textContent = liked ? '❤️ Вам нравится' : '🤍 Нравится';
+      }
+
+      likeBtn.addEventListener('click', () => {
+        liked = !liked;
+        setLiked(likeKey, liked);
+        renderLike();
+      });
+
+      renderLike();
+      actions.append(likeBtn);
+
+      audio.addEventListener('error', () => {
+        const err = document.createElement('div');
+        err.className = 'error';
+        err.textContent = 'Не удалось загрузить аудио. Проверьте, что файл лежит в папке audio/ и имя совпадает точно.';
+        card.appendChild(err);
+      });
+
+      card.append(head, text, audio, actions);
+      return card;
+    }
+
+    const items = FILES
+      .map(file => ({ file, ...parseFile(file) }))
+      .sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+
+    countEl.textContent = `${items.length} сообщений`;
+    items.forEach(item => feed.appendChild(createCard(item)));
+
+    // Кнопка «Включить все»: проигрывает голосовые по очереди.
+    let playSession = 0;
+
+    document.getElementById('playAll').addEventListener('click', () => {
+      const session = ++playSession;
+      const audios = Array.from(document.querySelectorAll('audio'));
+
+      audios.forEach(a => {
+        a.pause();
+        a.onended = null;
+      });
+
+      let i = 0;
+
+      const next = () => {
+        if (session !== playSession || i >= audios.length) return;
+        const audio = audios[i++];
+        audio.currentTime = 0;
+        audio.onended = next;
+        audio.play().catch(() => {});
+      };
+
+      next();
+    });
+  </script>
+</body>
+</html>
