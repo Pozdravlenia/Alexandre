@@ -72,62 +72,18 @@
       padding: 20px 14px 48px;
     }
 
-    .profile-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      background: linear-gradient(135deg, #fff, #fff0f6);
-      border: 1px solid #ffd3e2;
-      border-radius: 24px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-
-    .avatar {
-      width: 58px;
-      height: 58px;
-      flex: 0 0 58px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: white;
-      font-size: 24px;
-      font-weight: 800;
-      background: linear-gradient(135deg, var(--pink), #ff9dbb);
-      box-shadow: 0 8px 18px rgba(231, 84, 128, 0.25);
-    }
-
-    .avatar.small {
-      width: 44px;
-      height: 44px;
-      flex-basis: 44px;
-      font-size: 18px;
-    }
-
-    .profile-card h1 {
-      margin: 0 0 4px;
-      font-size: 22px;
-      line-height: 1.15;
-    }
-
-    .profile-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
     .section-title {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin: 0 4px 12px;
+      margin: 0 4px 16px;
     }
 
     .section-title h2 {
       margin: 0;
-      font-size: 19px;
+      font-size: 20px;
+      color: var(--pink-dark);
     }
 
     .section-title span {
@@ -145,41 +101,33 @@
       background: var(--white);
       border: 1px solid #ffd9e6;
       border-radius: 22px;
-      padding: 16px;
+      padding: 18px 16px;
       box-shadow: 0 8px 24px rgba(231, 84, 128, 0.09);
     }
 
     .card-head {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: space-between;
       margin-bottom: 12px;
     }
 
     .name {
       font-weight: 800;
-      font-size: 15px;
+      font-size: 17px;
       line-height: 1.2;
+      color: var(--text);
     }
 
     .time {
       color: var(--muted);
-      font-size: 12px;
-      margin-top: 3px;
-    }
-
-    .text {
-      margin: 0 0 12px;
-      font-size: 15px;
-      line-height: 1.45;
-      color: #4b303c;
-      white-space: pre-wrap;
+      font-size: 13px;
     }
 
     audio {
       width: 100%;
       display: block;
-      margin: 10px 0 12px;
+      margin: 10px 0 16px;
       accent-color: var(--pink);
     }
 
@@ -194,9 +142,9 @@
       background: #fff8fb;
       color: var(--pink-dark);
       border-radius: 999px;
-      padding: 8px 13px;
+      padding: 8px 14px;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       cursor: pointer;
       transition: background 0.15s ease, transform 0.15s ease;
     }
@@ -229,9 +177,9 @@
       .brand { font-size: 16px; }
       .play-all { padding: 9px 12px; font-size: 13px; }
       .wrap { padding-top: 14px; }
-      .profile-card { border-radius: 20px; padding: 14px; }
-      .profile-card h1 { font-size: 19px; }
       .card { border-radius: 18px; padding: 14px; }
+      .name { font-size: 15px; }
+      .time { font-size: 12px; }
     }
   </style>
 </head>
@@ -242,14 +190,6 @@
   </header>
 
   <main class="wrap">
-    <section class="profile-card">
-      <div class="avatar">А</div>
-      <div>
-        <h1>Александра Сергеевна</h1>
-        <p>Личная лента голосовых · только для мамы</p>
-      </div>
-    </section>
-
     <div class="section-title">
       <h2>Голосовые поздравления</h2>
       <span id="count"></span>
@@ -257,11 +197,10 @@
 
     <section id="feed" class="feed" aria-live="polite"></section>
 
-    <footer>Сделано с любовью 💗 Аудио загружается прямо из GitHub.</footer>
+    <footer>Сделано с любовью 💗</footer>
   </main>
 
   <script>
-    // Теперь папка не нужна, файлы лежат прямо рядом с index.html
     const AUDIO_DIR = ''; 
 
     const FILES = [
@@ -286,17 +225,15 @@
       if (!m) {
         return {
           author: file.replace(/\.mp3$/i, ''),
-          date: null,
-          text: ''
+          date: null
         };
       }
 
-      const [, authorRaw, y, mo, d, h, mi, textRaw] = m;
+      const [, authorRaw, y, mo, d, h, mi] = m;
 
       return {
         author: authorRaw.replace(/-/g, ' ').replace(/\s+/g, ' ').trim(),
-        date: new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)),
-        text: textRaw.replace(/-/g, ' ').replace(/\s+/g, ' ').trim()
+        date: new Date(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi))
       };
     }
 
@@ -324,11 +261,6 @@
       const head = document.createElement('div');
       head.className = 'card-head';
 
-      const avatar = document.createElement('div');
-      avatar.className = 'avatar small';
-      avatar.textContent = (item.author || '?').charAt(0).toUpperCase();
-
-      const meta = document.createElement('div');
       const name = document.createElement('div');
       name.className = 'name';
       name.textContent = item.author;
@@ -337,19 +269,12 @@
       time.className = 'time';
       time.textContent = formatDate(item.date);
 
-      meta.append(name, time);
-      head.append(avatar, meta);
-
-      const text = document.createElement('p');
-      text.className = 'text';
-      text.textContent = item.text;
+      head.append(name, time);
 
       const audio = document.createElement('audio');
       audio.controls = true;
       audio.playsInline = true;
       audio.preload = 'metadata';
-      
-      // Если папки нет, берем файл прямо из корня
       audio.src = AUDIO_DIR ? `${AUDIO_DIR}/${encodeURIComponent(item.file)}` : encodeURIComponent(item.file);
 
       const actions = document.createElement('div');
@@ -364,7 +289,7 @@
 
       function renderLike() {
         likeBtn.classList.toggle('liked', liked);
-        likeBtn.textContent = liked ? '❤️ Вам нравится' : '🤍 Нравится';
+        likeBtn.textContent = liked ? 'Вам нравится' : 'Нравится';
       }
 
       likeBtn.addEventListener('click', () => {
@@ -383,7 +308,7 @@
         card.appendChild(err);
       });
 
-      card.append(head, text, audio, actions);
+      card.append(head, audio, actions);
       return card;
     }
 
