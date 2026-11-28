@@ -261,11 +261,9 @@
   </main>
 
   <script>
-    // Если файлы лежат не в папке audio/, а рядом с index.html —
-    // замените строку ниже на: const AUDIO_DIR = '';
-    const AUDIO_DIR = 'audio';
+    // Теперь папка не нужна, файлы лежат прямо рядом с index.html
+    const AUDIO_DIR = ''; 
 
-    // Имена файлов должны совпадать с теми, что лежат в репозитории.
     const FILES = [
       'Владимир-Путин-2026-11-28-22-40-Уважаемая-Александра-Сергеевна!-Поздравляю-вас-с.mp3',
       'Крош-2026-11-28-22-55-Знаете,-я-тут-подумал...-Мама-—-это-как-лучший-д.mp3',
@@ -283,7 +281,6 @@
     const countEl = document.getElementById('count');
 
     function parseFile(file) {
-      // Формат: Автор-ГГГГ-ММ-ДД-ЧЧ-ММ-Текст.mp3
       const m = file.match(/^(.*?)-(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(.*)\.mp3$/i);
 
       if (!m) {
@@ -317,7 +314,7 @@
 
     function setLiked(key, value) {
       try { localStorage.setItem(key, value ? '1' : '0'); }
-      catch { /* localStorage может быть недоступен — не критично */ }
+      catch { /* localStorage может быть недоступен */ }
     }
 
     function createCard(item) {
@@ -351,7 +348,9 @@
       audio.controls = true;
       audio.playsInline = true;
       audio.preload = 'metadata';
-      audio.src = `${AUDIO_DIR}/${encodeURIComponent(item.file)}`;
+      
+      // Если папки нет, берем файл прямо из корня
+      audio.src = AUDIO_DIR ? `${AUDIO_DIR}/${encodeURIComponent(item.file)}` : encodeURIComponent(item.file);
 
       const actions = document.createElement('div');
       actions.className = 'actions';
@@ -380,7 +379,7 @@
       audio.addEventListener('error', () => {
         const err = document.createElement('div');
         err.className = 'error';
-        err.textContent = 'Не удалось загрузить аудио. Проверьте, что файл лежит в папке audio/ и имя совпадает точно.';
+        err.textContent = 'Не удалось загрузить аудио. Проверьте имя файла.';
         card.appendChild(err);
       });
 
@@ -395,7 +394,6 @@
     countEl.textContent = `${items.length} сообщений`;
     items.forEach(item => feed.appendChild(createCard(item)));
 
-    // Кнопка «Включить все»: проигрывает голосовые по очереди.
     let playSession = 0;
 
     document.getElementById('playAll').addEventListener('click', () => {
